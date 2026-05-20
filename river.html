@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河流 · 我的人生河流</title>
+<style>
+:root {
+  --river-1: #b8dff0;
+  --river-2: #8ecae6;
+  --river-3: #5faacf;
+  --river-4: #3a8abf;
+  --river-5: #c5e8f7;
+  --bg: #f0f5fb;
+  --card-bg: #ffffff;
+  --text: #2c3e50;
+  --text-light: #5a6c7d;
+  --accent: #3a7bd5;
+  --cluster-color: #e8913a;
+  --shadow: 0 8px 32px rgba(58, 100, 168, 0.10);
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: linear-gradient(180deg, #e8f1fa 0%, #dce8f4 30%, #eaf2f9 60%, #f0f5fb 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  padding: 48px 24px 20px;
+  position: relative;
+  z-index: 2;
+}
+.header .badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: #6b85a3;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.6);
+  padding: 6px 18px;
+  border-radius: 99px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(8px);
+}
+.header h1 {
+  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #1a3a5c, #2e6399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+.header .subtitle {
+  margin-top: 10px;
+  color: #5b7a99;
+  font-size: 1rem;
+  max-width: 600px;
+  margin-inline: auto;
+  line-height: 1.7;
+}
+
+/* ── Year Nav ── */
+.year-nav {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 8px 24px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(232,241,250,0.95) 60%, transparent);
+  backdrop-filter: blur(6px);
+}
+.year-nav button {
+  border: 1px solid #d4e0ed;
+  background: rgba(255,255,255,0.7);
+  color: #4a6d8c;
+  padding: 6px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.year-nav button:hover,
+.year-nav button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.year-nav button.has-cluster {
+  border-color: var(--cluster-color);
+  color: var(--cluster-color);
+}
+.year-nav button.has-cluster:hover {
+  background: var(--cluster-color);
+  color: #fff;
+  border-color: var(--cluster-color);
+}
+
+/* ── River Container ── */
+.river-wrap {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+.river-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.river-wrap svg .marker {
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+.river-wrap svg .marker:hover {
+  transform-origin: center;
+  filter: brightness(1.1) drop-shadow(0 0 8px rgba(58,123,213,0.5));
+}
+.river-wrap svg .marker circle.ripple {
+  animation: ripple 2.5s ease-out infinite;
+}
+.river-wrap svg .marker:nth-child(2) circle.ripple { animation-delay: 0.4s; }
+.river-wrap svg .marker:nth-child(3) circle.ripple { animation-delay: 0.9s; }
+.river-wrap svg .marker:nth-child(4) circle.ripple { animation-delay: 1.4s; }
+.river-wrap svg .marker:nth-child(5) circle.ripple { animation-delay: 1.9s; }
+@keyframes ripple {
+  0% { r: 8; opacity: 0.8; }
+  100% { r: 26; opacity: 0; }
+}
+
+/* cluster marker */
+.river-wrap svg .cluster-marker {
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+.river-wrap svg .cluster-marker:hover {
+  transform-origin: center;
+  filter: brightness(1.15) drop-shadow(0 0 10px rgba(232,145,58,0.55));
+}
+.river-wrap svg .cluster-marker .cluster-ring {
+  animation: clusterPulse 2.2s ease-out infinite;
+}
+@keyframes clusterPulse {
+  0% { r: 10; opacity: 0.55; }
+  100% { r: 22; opacity: 0; }
+}
+
+/* river highlight flow */
+.river-flow {
+  stroke-dasharray: 24 48;
+  animation: flowAnim 4s linear infinite;
+}
+@keyframes flowAnim {
+  to { stroke-dashoffset: -72; }
+}
+
+/* tail fade */
+.tail-fade {
+  stroke-dasharray: 10 8;
+  animation: tailDrift 6s linear infinite;
+}
+@keyframes tailDrift {
+  to { stroke-dashoffset: -36; }
+}
+
+/* river click zone */
+.river-click-zone {
+  cursor: copy;
+}
+.river-click-zone:hover {
+  filter: brightness(1.08);
+}
+
+/* ── Cluster Tooltip ── */
+.cluster-tooltip {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 15;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.14);
+  border: 1px solid #f0e0d0;
+  min-width: 240px;
+  max-width: 340px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s, transform 0.25s;
+  overflow: hidden;
+}
+.cluster-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.cluster-tooltip-header {
+  padding: 14px 18px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cluster-color);
+  border-bottom: 1px solid #fdf0e5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cluster-tooltip-header .count-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--cluster-color);
+}
+.cluster-tooltip-list {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+.cluster-tooltip .cluster-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.cluster-tooltip .cluster-item:hover {
+  background: #fef9f4;
+}
+.cluster-tooltip .cluster-item .cluster-item-date {
+  font-size: 0.78rem;
+  color: #b08060;
+  white-space: nowrap;
+  min-width: 58px;
+  font-weight: 500;
+}
+.cluster-tooltip .cluster-item .cluster-item-title {
+  font-size: 0.92rem;
+  color: #2c3e50;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cluster-tooltip .cluster-item .cluster-item-arrow {
+  margin-left: auto;
+  color: #c0b0a0;
+  font-size: 0.8rem;
+  align-self: center;
+}
+.cluster-tooltip::after {
+  content: "";
+  position: absolute;
+  width: 0; height: 0;
+  border: 10px solid transparent;
+}
+.cluster-tooltip.arrow-left::after {
+  right: -20px;
+  top: 28px;
+  border-left-color: #fff;
+}
+.cluster-tooltip.arrow-right::after {
+  left: -20px;
+  top: 28px;
+  border-right-color: #fff;
+}
+
+/* ── Empty Guide ── */
+.empty-guide {
+  text-align: center;
+  padding: 80px 20px 40px;
+  color: #8da0b5;
+  position: relative;
+  z-index: 5;
+}
+.empty-guide .empty-icon {
+  font-size: 3.5rem;
+  margin-bottom: 16px;
+  animation: floatIcon 3s ease-in-out infinite;
+}
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.empty-guide p {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #6b85a3;
+}
+.empty-guide .hint {
+  font-size: 0.9rem;
+  color: #9bb0c4;
+  font-weight: 400;
+}
+
+/* ── Node Detail Cards ── */
+.nodes-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.node-card {
+  position: absolute;
+  pointer-events: auto;
+  width: 340px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid #e8eff6;
+  padding: 22px 24px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s, transform 0.35s;
+  cursor: default;
+}
+.node-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.node-card::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  width: 0; height: 0;
+  border: 10px solid transparent;
+}
+.node-card.left::before {
+  right: -20px;
+  border-left-color: #e8eff6;
+}
+.node-card.left::after {
+  content: "";
+  position: absolute;
+  top: 31px; right: -17px;
+  width: 0; height: 0;
+  border: 9px solid transparent;
+  border-left-color: #fff;
+}
+.node-card.right::before {
+  left: -20px;
+  border-right-color: #e8eff6;
+}
+.node-card.right::after {
+  content: "";
+  position: absolute;
+  top: 31px; left: -17px;
+  width: 0; height: 0;
+  border: 9px solid transparent;
+  border-right-color: #fff;
+}
+.node-card .card-date {
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.node-card .card-title {
+  font-size: 1.18rem;
+  font-weight: 680;
+  margin-bottom: 10px;
+  color: #1a3550;
+}
+.node-card .card-text {
+  font-size: 0.94rem;
+  color: var(--text-light);
+  line-height: 1.75;
+  margin-bottom: 14px;
+}
+.node-card .card-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.node-card .card-media .thumb {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  background: #f0f4f8;
+  cursor: pointer;
+  position: relative;
+}
+.node-card .card-media .thumb img,
+.node-card .card-media .thumb video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.node-card .card-media .thumb.video-thumb::after {
+  content: "▶";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,0.25);
+  color: #fff;
+  font-size: 1.6rem;
+}
+.node-card .card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.node-card .card-tags .tag {
+  font-size: 0.78rem;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #edf3fb;
+  color: #4a7ab5;
+}
+.node-card .card-actions {
+  display: flex;
+  gap: 10px;
+}
+.node-card .card-actions button {
+  border: 1px solid #dce3ec;
+  background: #fff;
+  padding: 6px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: #5a6c7d;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.node-card .card-actions button:hover {
+  background: #f5f8fc;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.node-card .card-actions button.danger:hover {
+  background: #fff5f5;
+  border-color: #e05555;
+  color: #d14343;
+}
+.connect-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.connect-line line {
+  stroke: #c5d5e6;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: 36px;
+  right: 36px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.8rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(58,123,213,0.35);
+  z-index: 20;
+  transition: transform 0.25s, box-shadow 0.25s;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 8px 32px rgba(58,123,213,0.45);
+}
+
+/* ── Mini action buttons ── */
+.mini-actions {
+  position: fixed;
+  bottom: 104px;
+  right: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+}
+.mini-actions button {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 1px solid #dce3ec;
+  background: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  transition: all 0.2s;
+  display: grid;
+  place-items: center;
+}
+.mini-actions button:hover {
+  background: #f5f8fc;
+  border-color: var(--accent);
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,25,45,0.45);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal {
+  background: #fff;
+  border-radius: 24px;
+  width: min(94%, 620px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 32px 30px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+.modal-overlay.open .modal {
+  transform: translateY(0);
+}
+.modal h2 {
+  margin-bottom: 22px;
+  font-size: 1.4rem;
+  color: #1a3550;
+}
+.modal .form-group {
+  margin-bottom: 18px;
+}
+.modal .form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3d546e;
+  margin-bottom: 6px;
+}
+.modal .form-group input,
+.modal .form-group textarea,
+.modal .form-group select {
+  width: 100%;
+  border: 1px solid #dce3ec;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.94rem;
+  font-family: inherit;
+  color: var(--text);
+  background: #fafbfd;
+  transition: border 0.2s;
+  resize: vertical;
+}
+.modal .form-group input:focus,
+.modal .form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+}
+.modal .form-group textarea { min-height: 90px; }
+.modal .upload-zone {
+  border: 2px dashed #d0dce8;
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+  color: #7b92ab;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fafcfd;
+}
+.modal .upload-zone:hover,
+.modal .upload-zone.dragover {
+  border-color: var(--accent);
+  background: #f3f8fe;
+  color: var(--accent);
+}
+.modal .upload-zone .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+.modal .upload-zone input { display: none; }
+.modal .preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.modal .preview-item {
+  position: relative;
+  width: 100px; height: 80px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f0f4f8;
+}
+.modal .preview-item img,
+.modal .preview-item video {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.modal .preview-item .remove-btn {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.modal .preview-item .type-badge {
+  position: absolute;
+  bottom: 4px; left: 4px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.modal .tag-input-row {
+  display: flex;
+  gap: 8px;
+}
+.modal .tag-input-row input { flex: 1; }
+.modal .tag-input-row button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: #fff;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.modal .tag-input-row button:hover { background: var(--accent); color: #fff; }
+.modal .tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.modal .tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #edf3fb;
+  color: #4a7ab5;
+  font-size: 0.82rem;
+}
+.modal .tag-chip .rm-tag {
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  opacity: 0.5;
+}
+.modal .tag-chip .rm-tag:hover { opacity: 1; }
+.modal .btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.modal .btn-row button {
+  padding: 12px 28px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.94rem;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.modal .btn-row .btn-cancel {
+  background: #f0f3f6;
+  color: #5a6c7d;
+}
+.modal .btn-row .btn-cancel:hover { background: #e4e9ef; }
+.modal .btn-row .btn-save {
+  background: var(--accent);
+  color: #fff;
+}
+.modal .btn-row .btn-save:hover { background: #2e6bc4; }
+
+/* ── Detail Overlay ── */
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,25,45,0.5);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  backdrop-filter: blur(3px);
+}
+.detail-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.detail-panel {
+  background: #fff;
+  border-radius: 24px;
+  width: min(94%, 700px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  position: relative;
+}
+.detail-panel .close-detail {
+  position: absolute;
+  top: 16px; right: 20px;
+  border: none;
+  background: #f0f3f6;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s;
+}
+.detail-panel .close-detail:hover { background: #e0e5eb; }
+.detail-panel .detail-date {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+.detail-panel .detail-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: #1a3550;
+}
+.detail-panel .detail-text {
+  color: var(--text-light);
+  line-height: 1.85;
+  margin-bottom: 20px;
+}
+.detail-panel .detail-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.detail-panel .detail-media img,
+.detail-panel .detail-media video {
+  width: 100%;
+  border-radius: 14px;
+  max-height: 400px;
+  object-fit: cover;
+}
+.detail-panel .detail-media video {
+  max-height: 360px;
+}
+.detail-panel .detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.detail-panel .detail-tags .tag {
+  font-size: 0.82rem;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #edf3fb;
+  color: #4a7ab5;
+}
+.detail-panel .detail-actions {
+  display: flex;
+  gap: 10px;
+}
+.detail-panel .detail-actions button {
+  padding: 10px 22px;
+  border-radius: 10px;
+  border: 1px solid #dce3ec;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.detail-panel .detail-actions button:hover { background: #f5f8fc; border-color: var(--accent); color: var(--accent); }
+.detail-panel .detail-actions button.danger:hover { background: #fff5f5; border-color: #e05555; color: #d14343; }
+
+/* cluster detail nav */
+.detail-panel .cluster-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: #fef9f4;
+  border-radius: 12px;
+}
+.detail-panel .cluster-nav .nav-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid #e0d0c0;
+  background: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s;
+  font-family: inherit;
+  color: #8b6f5e;
+}
+.detail-panel .cluster-nav .nav-btn:hover { background: #fff; border-color: var(--cluster-color); color: var(--cluster-color); }
+.detail-panel .cluster-nav .nav-btn:disabled { opacity: 0.35; cursor: default; }
+.detail-panel .cluster-nav .nav-info {
+  flex: 1;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #8b6f5e;
+  font-weight: 600;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: #1a3550;
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  z-index: 200;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .node-card { width: 280px; }
+  .node-card.left::before,
+  .node-card.right::before {
+    left: -20px; right: auto;
+    border-right-color: #e8eff6;
+    border-left-color: transparent;
+  }
+  .node-card.left::after,
+  .node-card.right::after {
+    left: -17px; right: auto;
+    border-right-color: #fff;
+    border-left-color: transparent;
+  }
+  .cluster-tooltip { max-width: 280px; min-width: 200px; }
+}
+@media (max-width: 640px) {
+  .header { padding: 32px 16px 12px; }
+  .header h1 { font-size: 2rem; }
+  .year-nav { gap: 2px; padding: 4px 12px 16px; }
+  .year-nav button { padding: 4px 10px; font-size: 0.74rem; }
+  .node-card { width: calc(100vw - 80px); max-width: 320px; }
+  .fab { bottom: 20px; right: 20px; width: 48px; height: 48px; font-size: 1.5rem; }
+  .mini-actions { bottom: 80px; right: 20px; }
+  .modal { padding: 22px 18px; }
+  .detail-panel { padding: 22px 18px; }
+  .cluster-tooltip { max-width: calc(100vw - 80px); min-width: 200px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <span class="badge">河流 · 人生轨迹</span>
+  <h1>我的人生河流</h1>
+  <p class="subtitle">点击河面添加节点。河流没有尽头，故事仍在继续。</p>
+</div>
+
+<!-- Year Navigation -->
+<div class="year-nav" id="yearNav"></div>
+
+<!-- River & Nodes -->
+<div class="river-wrap" id="riverWrap">
+  <svg id="riverSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="nodes-layer" id="nodesLayer"></div>
+  <div class="empty-guide" id="emptyGuide" style="display:none">
+    <div class="empty-icon">🌊</div>
+    <p>河流等待你的第一个印记</p>
+    <p class="hint">点击河面任意位置，为你的河流留下第一个节点</p>
+  </div>
+</div>
+
+<!-- Floating Action Buttons -->
+<div class="mini-actions" id="miniActions">
+  <button title="导出数据" id="btnExport">📥</button>
+  <button title="导入数据" id="btnImport">📤</button>
+</div>
+<button class="fab" id="btnAdd" title="添加节点">+</button>
+<input type="file" id="importFile" accept=".json" style="display:none">
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <h2 id="modalTitle">添加河流节点</h2>
+    <div class="form-group">
+      <label>日期</label>
+      <input type="date" id="nodeDate">
+    </div>
+    <div class="form-group">
+      <label>标题</label>
+      <input type="text" id="nodeTitle" placeholder="给这个时刻起个名字" maxlength="60">
+    </div>
+    <div class="form-group">
+      <label>描述</label>
+      <textarea id="nodeText" placeholder="写下你想记录的事情..." rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label>上传照片 / 视频</label>
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📷</div>
+        <p>点击或拖拽文件到此处<br><small>支持图片和视频，可多选</small></p>
+        <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+      </div>
+      <div class="preview-list" id="previewList"></div>
+    </div>
+    <div class="form-group">
+      <label>标签</label>
+      <div class="tag-input-row">
+        <input type="text" id="tagInput" placeholder="输入标签后按添加" maxlength="20">
+        <button id="btnAddTag">添加</button>
+      </div>
+      <div class="tag-chips" id="tagChips"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" id="btnCancel">取消</button>
+      <button class="btn-save" id="btnSave">保存节点</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Overlay -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-panel" id="detailPanel"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  CONFIGURATION
+// ═══════════════════════════════════════
+const CONFIG = {
+  yearHeight: 170,
+  padding: 100,
+  riverAmplitudeStart: 240,
+  riverAmplitudeEnd: 90,
+  riverWaves: 3.8,
+  sampleStep: 18,
+  cardWidth: 340,
+  cardGap: 36,
+};
+
+// ═══════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+}
+
+function formatShortDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function genId() {
+  return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function escapeHTML(str) {
+  const el = document.createElement('span');
+  el.textContent = str;
+  return el.innerHTML;
+}
+
+function getYearRange(nodes) {
+  const thisYear = new Date().getFullYear();
+  if (!nodes || nodes.length === 0) {
+    return { startYear: thisYear - 5, endYear: thisYear + 2 };
+  }
+  const years = nodes.map(n => new Date(n.date).getFullYear());
+  const minYear = Math.min(...years);
+  const maxYear = Math.max(...years);
+  return {
+    startYear: Math.min(minYear, thisYear) - 2,
+    endYear: Math.max(maxYear, thisYear) + 2,
+  };
+}
+
+function groupByYear(nodes) {
+  const map = new Map();
+  for (const node of nodes) {
+    const year = new Date(node.date).getFullYear();
+    if (!map.has(year)) map.set(year, []);
+    map.get(year).push(node);
+  }
+  for (const [, arr] of map) {
+    arr.sort((a, b) => new Date(a.date) - new Date(b.date));
+  }
+  return map;
+}
+
+// ═══════════════════════════════════════
+//  INDEXEDDB
+// ═══════════════════════════════════════
+class RiverDB {
+  constructor() {
+    this.db = null;
+  }
+
+  async open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('RiverTimeline', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('nodes')) {
+          db.createObjectStore('nodes', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => { this.db = e.target.result; resolve(); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async getAll() {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('nodes', 'readonly');
+      const store = tx.objectStore('nodes');
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result || []);
+    });
+  }
+
+  async put(node) {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('nodes', 'readwrite');
+      tx.objectStore('nodes').put(node);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  async delete(id) {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('nodes', 'readwrite');
+      tx.objectStore('nodes').delete(id);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  async clear() {
+    return new Promise((resolve) => {
+      const tx = this.db.transaction('nodes', 'readwrite');
+      tx.objectStore('nodes').clear();
+      tx.oncomplete = () => resolve();
+    });
+  }
+}
+
+// ═══════════════════════════════════════
+//  RIVER RENDERER
+// ═══════════════════════════════════════
+class RiverRenderer {
+  constructor(svgEl) {
+    this.svg = svgEl;
+    this.pathEl = null;
+    this.points = [];
+    this.totalLength = 0;
+    this.totalHeight = 0;
+    this.svgHeight = 0;
+    this._markersGroup = null;
+    this._startYear = 2000;
+    this._endYear = 2026;
+    this._lastNodeYear = null;
+  }
+
+  generate(scrollWidth, startYear, endYear, lastNodeYear) {
+    this._startYear = startYear;
+    this._endYear = endYear;
+    this._lastNodeYear = lastNodeYear;
+
+    const w = scrollWidth;
+    const cx = w / 2;
+    const years = endYear - startYear;
+    const totalH = years * CONFIG.yearHeight;
+    const svgH = totalH + CONFIG.padding * 2;
+    const step = CONFIG.sampleStep;
+    const freq = (2 * Math.PI * CONFIG.riverWaves) / totalH;
+
+    this.svg.setAttribute('viewBox', `0 0 ${w} ${svgH}`);
+    this.svg.style.height = svgH + 'px';
+    this.points = [];
+    this.totalHeight = totalH;
+    this.svgHeight = svgH;
+
+    for (let y = CONFIG.padding; y <= CONFIG.padding + totalH; y += step) {
+      const progress = (y - CONFIG.padding) / totalH;
+      const amp = CONFIG.riverAmplitudeStart + (CONFIG.riverAmplitudeEnd - CONFIG.riverAmplitudeStart) * progress;
+      const subAmp = 22 * Math.sin(y * 0.006 + 1.3);
+      const x = cx + Math.sin(y * freq + 0.4) * (amp + subAmp);
+      this.points.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
+    }
+
+    const d = 'M ' + this.points.map(p => `${p.x} ${p.y}`).join(' L ');
+    return { d, svgH, w };
+  }
+
+  render(riverData, groups) {
+    const { d, svgH, w } = riverData;
+    const defs = `
+      <defs>
+        <filter id="waterBlur">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3"/>
+        </filter>
+        <linearGradient id="riverGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b5daf5"/>
+          <stop offset="25%" stop-color="#8dc9ea"/>
+          <stop offset="60%" stop-color="#5ea8d4"/>
+          <stop offset="100%" stop-color="#4a96c4"/>
+        </linearGradient>
+        <linearGradient id="tailGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5ea8d4" stop-opacity="0.55"/>
+          <stop offset="50%" stop-color="#8dc9ea" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#b5daf5" stop-opacity="0.04"/>
+        </linearGradient>
+      </defs>`;
+
+    // Calculate tail start point
+    let tailStartY = svgH;
+    if (this._lastNodeYear) {
+      const tailFrac = (this._lastNodeYear - this._startYear) / (this._endYear - this._startYear);
+      tailStartY = CONFIG.padding + tailFrac * this.totalHeight;
+    } else {
+      tailStartY = CONFIG.padding + this.totalHeight * 0.15;
+    }
+
+    // Build tail path (from tailStartY to end)
+    const tailPoints = this.points.filter(p => p.y >= tailStartY - CONFIG.sampleStep);
+    let tailD = '';
+    if (tailPoints.length > 1) {
+      tailD = 'M ' + tailPoints.map(p => `${p.x} ${p.y}`).join(' L ');
+    }
+
+    this.svg.innerHTML = defs + `
+      <!-- river glow -->
+      <path d="${d}" fill="none" stroke="#b3d4ed" stroke-width="74" stroke-linecap="round"
+            opacity="0.22" filter="url(#waterBlur)"/>
+      <!-- outer -->
+      <path d="${d}" fill="none" stroke="#97c8e2" stroke-width="58" stroke-linecap="round" opacity="0.45"/>
+      <!-- main river -->
+      <path class="river-main" d="${d}" fill="none" stroke="url(#riverGrad)" stroke-width="42" stroke-linecap="round" opacity="0.75"/>
+      <!-- inner current -->
+      <path d="${d}" fill="none" stroke="#68b4dc" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
+      <!-- highlight / flow -->
+      <path d="${d}" fill="none" stroke="#d2ecfa" stroke-width="5" stroke-linecap="round" opacity="0.55"
+            class="river-flow"/>
+
+      <!-- tail fade overlay -->
+      ${tailD ? `
+      <path d="${tailD}" fill="none" stroke="url(#tailGrad)" stroke-width="48" stroke-linecap="round" class="tail-fade" opacity="0.7"/>
+      <path d="${tailD}" fill="none" stroke="#d2ecfa" stroke-width="5" stroke-linecap="round" opacity="0.2" class="tail-fade"/>
+      ` : ''}
+
+      <!-- year labels -->
+      <g fill="#7b96b0" font-size="13" font-weight="500" text-anchor="middle" font-family="inherit">
+        ${this._yearLabels(svgH)}
+      </g>
+
+      <!-- node markers group -->
+      <g id="markersGroup"></g>
+
+      <!-- river click zone -->
+      <path d="${d}" fill="none" stroke="transparent" stroke-width="44" stroke-linecap="round"
+            class="river-click-zone" id="riverClickZone"/>
+    `;
+
+    this.pathEl = this.svg.querySelector('.river-main');
+    this.totalLength = this.pathEl.getTotalLength();
+    this._markersGroup = this.svg.getElementById('markersGroup');
+
+    // Attach click-to-add handler
+    const clickZone = this.svg.getElementById('riverClickZone');
+    if (clickZone) {
+      clickZone.addEventListener('click', (e) => {
+        const svgRect = this.svg.getBoundingClientRect();
+        const y = (e.clientY - svgRect.top) * (svgH / svgRect.height);
+        App._onRiverClick(y);
+      });
+    }
+  }
+
+  _yearLabels(svgH) {
+    let html = '';
+    for (let y = this._startYear; y <= this._endYear; y++) {
+      const frac = (y - this._startYear) / (this._endYear - this._startYear);
+      const py = CONFIG.padding + frac * this.totalHeight;
+      const pt = this._pointAtFraction(frac);
+      if (pt) {
+        const lx = pt.x > this.svg.viewBox.baseVal.width / 2 ? pt.x + 44 : pt.x - 44;
+        html += `<text x="${lx}" y="${py + 4}">${y}</text>`;
+        html += `<circle cx="${pt.x}" cy="${pt.y}" r="3" fill="#8aaec9" opacity="0.7"/>`;
+      }
+    }
+    return html;
+  }
+
+  _pointAtFraction(frac) {
+    const idx = Math.round(frac * (this.points.length - 1));
+    return this.points[Math.min(idx, this.points.length - 1)];
+  }
+
+  getPositionForYear(year) {
+    const frac = (year - this._startYear) / (this._endYear - this._startYear);
+    const clampedFrac = Math.max(0, Math.min(1, frac));
+    const len = clampedFrac * this.totalLength;
+    const pt = this.pathEl.getPointAtLength(len);
+    return { x: pt.x, y: pt.y, frac: clampedFrac };
+  }
+
+  /** Place a single marker for a year with exactly 1 node */
+  placeSingleMarker(nodeId, year) {
+    const pos = this.getPositionForYear(year);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'marker');
+    g.setAttribute('data-id', nodeId);
+    g.setAttribute('data-year', year);
+    g.style.cursor = 'pointer';
+    g.innerHTML = `
+      <circle cx="${pos.x}" cy="${pos.y}" r="20" fill="transparent"/>
+      <circle cx="${pos.x}" cy="${pos.y}" r="9" fill="#fff" stroke="#3a7bd5" stroke-width="3.5"/>
+      <circle cx="${pos.x}" cy="${pos.y}" r="7" fill="transparent" class="ripple" stroke="#3a7bd5" stroke-width="1.5"/>
+      <text x="${pos.x}" y="${pos.y - 16}" text-anchor="middle" font-size="11" fill="#2e5a8a"
+            font-weight="600" font-family="inherit">${year}</text>
+    `;
+    g.addEventListener('click', () => App.onMarkerClick(nodeId));
+    this._markersGroup.appendChild(g);
+    return pos;
+  }
+
+  /** Place a cluster marker for a year with 2+ nodes */
+  placeClusterMarker(year, nodes) {
+    const pos = this.getPositionForYear(year);
+    const count = nodes.length;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'cluster-marker');
+    g.setAttribute('data-year', year);
+    g.style.cursor = 'pointer';
+    g.innerHTML = `
+      <circle cx="${pos.x}" cy="${pos.y}" r="22" fill="transparent"/>
+      <circle cx="${pos.x}" cy="${pos.y}" r="9" fill="#fff" stroke="#e8913a" stroke-width="3"/>
+      <circle cx="${pos.x}" cy="${pos.y}" r="7" fill="transparent" class="cluster-ring" stroke="#e8913a" stroke-width="1.5"/>
+      <text x="${pos.x}" y="${pos.y + 4.5}" text-anchor="middle" font-size="10" fill="#e8913a"
+            font-weight="700" font-family="inherit">${count}</text>
+      <text x="${pos.x}" y="${pos.y - 17}" text-anchor="middle" font-size="11" fill="#8b6f5e"
+            font-weight="600" font-family="inherit">${year}</text>
+    `;
+
+    // Store nodes data on the element
+    g.$nodes = nodes;
+    g.$year = year;
+    g.$pos = pos;
+
+    g.addEventListener('mouseenter', (e) => {
+      App._showClusterTooltip(year, nodes, pos, e);
+    });
+    g.addEventListener('mouseleave', () => {
+      App._scheduleHideTooltip();
+    });
+    g.addEventListener('click', () => {
+      App._showClusterGroup(year, nodes);
+    });
+
+    this._markersGroup.appendChild(g);
+    return pos;
+  }
+
+  clearMarkers() {
+    if (this._markersGroup) this._markersGroup.innerHTML = '';
+  }
+}
+
+// ═══════════════════════════════════════
+//  APP CONTROLLER
+// ═══════════════════════════════════════
+const App = {
+  db: new RiverDB(),
+  renderer: null,
+  nodes: [],
+  editId: null,
+  pendingMedia: [],
+  pendingTags: [],
+  activeNodeId: null,
+  _tooltipEl: null,
+  _tooltipHideTimer: null,
+  _groups: null,
+  _startYear: 2000,
+  _endYear: 2026,
+  _lastNodeYear: null,
+  _clusterGroupYear: null,
+  _clusterGroupIdx: 0,
+
+  async init() {
+    await this.db.open();
+    this.nodes = await this.db.getAll();
+    this.nodes.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    const range = getYearRange(this.nodes);
+    this._startYear = range.startYear;
+    this._endYear = range.endYear;
+    this._lastNodeYear = this.nodes.length ? new Date(this.nodes[this.nodes.length - 1].date).getFullYear() : null;
+    this._groups = groupByYear(this.nodes);
+
+    this._buildYearNav();
+    this._createTooltipElement();
+    this._refreshView();
+    this._bindEvents();
+  },
+
+  _buildYearNav() {
+    const nav = document.getElementById('yearNav');
+    let html = '';
+    for (let y = this._startYear; y <= this._endYear; y++) {
+      const group = this._groups.get(y);
+      let cls = '';
+      if (!group) cls = 'empty-year';
+      else if (group.length > 1) cls = 'has-cluster';
+      html += `<button data-year="${y}" class="${cls}">${y}</button>`;
+    }
+    nav.innerHTML = html;
+    nav.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') {
+        const year = parseInt(e.target.dataset.year);
+        this._scrollToYear(year);
+      }
+    });
+  },
+
+  _scrollToYear(year) {
+    const frac = (year - this._startYear) / (this._endYear - this._startYear);
+    const svgH = parseFloat(document.getElementById('riverSvg').style.height);
+    const wrap = document.getElementById('riverWrap');
+    const scrollY = frac * svgH + wrap.offsetTop - 120;
+    window.scrollTo({ top: scrollY, behavior: 'smooth' });
+  },
+
+  _renderRiver() {
+    const svg = document.getElementById('riverSvg');
+    const wrap = document.getElementById('riverWrap');
+    const w = wrap.clientWidth;
+
+    this.renderer = new RiverRenderer(svg);
+    const riverData = this.renderer.generate(w, this._startYear, this._endYear, this._lastNodeYear);
+    this.renderer.render(riverData, this._groups);
+
+    // Place markers based on groups
+    this.renderer.clearMarkers();
+    for (const [year, nodes] of this._groups) {
+      if (nodes.length === 1) {
+        this.renderer.placeSingleMarker(nodes[0].id, year);
+      } else {
+        this.renderer.placeClusterMarker(year, nodes);
+      }
+    }
+
+    // Empty guide visibility
+    document.getElementById('emptyGuide').style.display = this.nodes.length === 0 ? 'block' : 'none';
+
+    // Re-render on resize
+    if (this._resizeHandler) window.removeEventListener('resize', this._resizeHandler);
+    this._resizeHandler = () => this._onResize();
+    window.addEventListener('resize', this._resizeHandler);
+  },
+
+  _refreshView() {
+    this._renderRiver();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => this._renderNodeCards());
+    });
+  },
+
+  _onResize() {
+    clearTimeout(this._resizeTimer);
+    this._resizeTimer = setTimeout(() => {
+      const oldScroll = window.scrollY;
+      this._refreshView();
+      window.scrollTo(0, oldScroll);
+    }, 250);
+  },
+
+  _renderNodeCards() {
+    const layer = document.getElementById('nodesLayer');
+    layer.innerHTML = '';
+    const wrap = document.getElementById('riverWrap');
+    const wrapW = wrap.clientWidth;
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const lineSvg = document.createElementNS(svgNS, 'svg');
+    lineSvg.setAttribute('class', 'connect-line');
+    lineSvg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+    const svgH = parseFloat(document.getElementById('riverSvg').style.height);
+    lineSvg.setAttribute('viewBox', `0 0 ${wrapW} ${svgH}`);
+    lineSvg.style.height = svgH + 'px';
+
+    // Only render side cards for single-node years
+    let cardIndex = 0;
+    for (const [year, nodes] of this._groups) {
+      if (nodes.length !== 1) continue; // skip multi-node years — info via tooltip
+
+      const node = nodes[0];
+      const pos = this.renderer.getPositionForYear(year);
+      const isLeft = cardIndex % 2 === 0;
+      const spaceOnSide = isLeft ? (pos.x - CONFIG.cardGap - 16) : (wrapW - pos.x - CONFIG.cardGap - 16);
+      const cardW = Math.min(CONFIG.cardWidth, Math.max(240, spaceOnSide));
+
+      const card = document.createElement('div');
+      card.className = `node-card ${isLeft ? 'left' : 'right'}`;
+      card.dataset.nodeId = node.id;
+
+      const leftX = isLeft
+        ? Math.max(8, pos.x - cardW - CONFIG.cardGap)
+        : pos.x + CONFIG.cardGap;
+      const topY = pos.y - 40;
+
+      card.style.cssText = `
+        left: ${isLeft ? leftX + 'px' : 'auto'};
+        right: ${isLeft ? 'auto' : (wrapW - leftX - cardW) + 'px'};
+        top: ${topY}px;
+        width: ${cardW}px;
+      `;
+
+      const mediaHTML = node.media && node.media.length ? `
+        <div class="card-media">
+          ${node.media.slice(0, 3).map(m => {
+            if (m.type === 'image') {
+              return `<div class="thumb"><img src="${m.data}" alt="${escapeHTML(m.name || '')}" loading="lazy"></div>`;
+            }
+            return `<div class="thumb video-thumb" data-src="${m.data}">
+              <video muted preload="metadata"><source src="${m.data}"></video></div>`;
+          }).join('')}
+          ${node.media.length > 3 ? `<div class="thumb" style="display:grid;place-items:center;background:#edf3fb;color:#5a7ab5;font-size:0.9rem;">+${node.media.length - 3}</div>` : ''}
+        </div>` : '';
+
+      const tagsHTML = node.tags && node.tags.length ? `
+        <div class="card-tags">${node.tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('')}</div>` : '';
+
+      card.innerHTML = `
+        <div class="card-date">${formatDate(node.date)}</div>
+        <div class="card-title">${escapeHTML(node.title)}</div>
+        <div class="card-text">${escapeHTML(node.text || '')}</div>
+        ${mediaHTML}
+        ${tagsHTML}
+        <div class="card-actions">
+          <button class="btn-view" data-id="${node.id}">查看详情</button>
+          <button class="btn-edit" data-id="${node.id}">编辑</button>
+          <button class="btn-del danger" data-id="${node.id}">删除</button>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.classList.contains('btn-view')) this._showDetail(id);
+        else if (btn.classList.contains('btn-edit')) this._editNode(id);
+        else if (btn.classList.contains('btn-del')) this._deleteNode(id);
+      });
+
+      card.querySelectorAll('.video-thumb').forEach(t => {
+        t.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._showDetail(node.id);
+        });
+      });
+
+      layer.appendChild(card);
+
+      // connecting line
+      const line = document.createElementNS(svgNS, 'line');
+      const cardEdgeX = isLeft ? pos.x - CONFIG.cardGap : pos.x + CONFIG.cardGap;
+      line.setAttribute('x1', pos.x);
+      line.setAttribute('y1', pos.y);
+      line.setAttribute('x2', cardEdgeX);
+      line.setAttribute('y2', topY + 40);
+      lineSvg.appendChild(line);
+
+      requestAnimationFrame(() => card.classList.add('visible'));
+      cardIndex++;
+    }
+
+    layer.appendChild(lineSvg);
+  },
+
+  onMarkerClick(nodeId) {
+    this._showDetail(nodeId);
+  },
+
+  // ═══════════════════════════════
+  //  CLUSTER TOOLTIP
+  // ═══════════════════════════════
+  _createTooltipElement() {
+    const tip = document.createElement('div');
+    tip.className = 'cluster-tooltip';
+    tip.id = 'clusterTooltip';
+    tip.innerHTML = '<div class="cluster-tooltip-list"></div>';
+    tip.addEventListener('mouseenter', () => {
+      clearTimeout(this._tooltipHideTimer);
+    });
+    tip.addEventListener('mouseleave', () => {
+      this._hideTooltip();
+    });
+    document.getElementById('riverWrap').appendChild(tip);
+    this._tooltipEl = tip;
+  },
+
+  _showClusterTooltip(year, nodes, svgPos, event) {
+    clearTimeout(this._tooltipHideTimer);
+    const tip = this._tooltipEl;
+    const wrap = document.getElementById('riverWrap');
+    const wrapRect = wrap.getBoundingClientRect();
+    const svg = document.getElementById('riverSvg');
+    const svgRect = svg.getBoundingClientRect();
+    const svgH = parseFloat(svg.style.height);
+
+    // Convert SVG coordinates to page-relative, then to riverWrap-relative
+    const scaleY = svgRect.height / svgH;
+    const xInWrap = svgPos.x * (svgRect.width / svg.viewBox.baseVal.width) + (svgRect.left - wrapRect.left);
+    const yInWrap = svgPos.y * scaleY + (svgRect.top - wrapRect.top);
+
+    // Build tooltip content
+    const headerHTML = `
+      <div class="cluster-tooltip-header">
+        <span class="count-dot"></span>
+        ${year} 年 · ${nodes.length} 个事件
+      </div>`;
+
+    const listHTML = nodes.map((n, i) => `
+      <button class="cluster-item" data-id="${n.id}">
+        <span class="cluster-item-date">${formatShortDate(n.date)}</span>
+        <span class="cluster-item-title">${escapeHTML(n.title)}</span>
+        <span class="cluster-item-arrow">→</span>
+      </button>
+    `).join('');
+
+    tip.innerHTML = headerHTML + `<div class="cluster-tooltip-list">${listHTML}</div>`;
+
+    // Bind click on each item
+    tip.querySelectorAll('.cluster-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._hideTooltip();
+        this._showDetail(btn.dataset.id);
+      });
+    });
+
+    // Determine position: left or right of the marker
+    const tipWidth = 300;
+    const placedLeft = xInWrap > wrapRect.width / 2;
+    const tipLeft = placedLeft ? xInWrap - tipWidth - 24 : xInWrap + 24;
+    const tipTop = yInWrap - 60;
+
+    tip.className = 'cluster-tooltip ' + (placedLeft ? 'arrow-left' : 'arrow-right');
+    tip.style.left = Math.max(8, Math.min(wrapRect.width - tipWidth - 8, tipLeft)) + 'px';
+    tip.style.top = Math.max(0, tipTop) + 'px';
+
+    requestAnimationFrame(() => tip.classList.add('visible'));
+  },
+
+  _scheduleHideTooltip() {
+    clearTimeout(this._tooltipHideTimer);
+    this._tooltipHideTimer = setTimeout(() => this._hideTooltip(), 250);
+  },
+
+  _hideTooltip() {
+    if (this._tooltipEl) {
+      this._tooltipEl.classList.remove('visible');
+    }
+  },
+
+  // ═══════════════════════════════
+  //  CLUSTER GROUP DETAIL
+  // ═══════════════════════════════
+  _showClusterGroup(year, nodes) {
+    this._clusterGroupYear = year;
+    this._clusterGroupIdx = 0;
+    this._hideTooltip();
+    this._showClusterGroupNode(nodes, 0);
+  },
+
+  _showClusterGroupNode(nodes, idx) {
+    this._clusterGroupIdx = idx;
+    const node = nodes[idx];
+    if (!node) return;
+
+    const panel = document.getElementById('detailPanel');
+    const mediaHTML = node.media && node.media.length ? `
+      <div class="detail-media">
+        ${node.media.map(m => {
+          if (m.type === 'image') return `<img src="${m.data}" alt="${escapeHTML(m.name || '')}">`;
+          return `<video controls src="${m.data}" preload="metadata"></video>`;
+        }).join('')}
+      </div>` : '';
+
+    const tagsHTML = node.tags && node.tags.length ? `
+      <div class="detail-tags">${node.tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('')}</div>` : '';
+
+    panel.innerHTML = `
+      <button class="close-detail" id="closeDetail">✕</button>
+      <div class="detail-date">${formatDate(node.date)}</div>
+      <div class="detail-title">${escapeHTML(node.title)}</div>
+      <div class="detail-text">${escapeHTML(node.text || '')}</div>
+      ${mediaHTML}
+      ${tagsHTML}
+      <div class="cluster-nav">
+        <button class="nav-btn" id="clusterPrev" ${idx === 0 ? 'disabled' : ''}>◂</button>
+        <span class="nav-info">${nodes[0].date.slice(0,4)} 年 · ${idx + 1} / ${nodes.length}</span>
+        <button class="nav-btn" id="clusterNext" ${idx === nodes.length - 1 ? 'disabled' : ''}>▸</button>
+      </div>
+      <div class="detail-actions">
+        <button id="detailEdit" data-id="${node.id}">编辑</button>
+        <button id="detailDel" class="danger" data-id="${node.id}">删除此节点</button>
+      </div>
+    `;
+
+    document.getElementById('detailOverlay').classList.add('open');
+
+    document.getElementById('closeDetail').addEventListener('click', () => this._closeDetail());
+    document.getElementById('detailEdit').addEventListener('click', () => { this._closeDetail(); this._editNode(node.id); });
+    document.getElementById('detailDel').addEventListener('click', () => { this._closeDetail(); this._deleteNode(node.id); });
+
+    const prevBtn = document.getElementById('clusterPrev');
+    const nextBtn = document.getElementById('clusterNext');
+    if (prevBtn) prevBtn.addEventListener('click', () => this._showClusterGroupNode(nodes, idx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => this._showClusterGroupNode(nodes, idx + 1));
+  },
+
+  // ═══════════════════════════════
+  //  RIVER CLICK TO ADD
+  // ═══════════════════════════════
+  _onRiverClick(svgY) {
+    // Calculate which year the click corresponds to
+    const totalH = this.renderer ? this.renderer.totalHeight : ((this._endYear - this._startYear) * CONFIG.yearHeight);
+    const yearFloat = this._startYear + (svgY - CONFIG.padding) / totalH * (this._endYear - this._startYear);
+    const year = Math.round(yearFloat);
+    const clampedYear = Math.max(this._startYear, Math.min(this._endYear, year));
+
+    // Default to July 1st of that year, or today if it's the current year
+    const today = new Date();
+    let defaultDate;
+    if (clampedYear === today.getFullYear()) {
+      defaultDate = today.toISOString().slice(0, 10);
+    } else {
+      defaultDate = `${clampedYear}-07-01`;
+    }
+
+    this.editId = null;
+    document.getElementById('modalTitle').textContent = '添加河流节点';
+    document.getElementById('nodeDate').value = defaultDate;
+    document.getElementById('nodeTitle').value = '';
+    document.getElementById('nodeText').value = '';
+    this.pendingMedia = [];
+    this.pendingTags = [];
+    this._renderPreviews();
+    this._renderTagChips();
+    this._openModal(false);
+  },
+
+  _showDetail(nodeId) {
+    const node = this.nodes.find(n => n.id === nodeId);
+    if (!node) return;
+    this.activeNodeId = nodeId;
+
+    const panel = document.getElementById('detailPanel');
+    const mediaHTML = node.media && node.media.length ? `
+      <div class="detail-media">
+        ${node.media.map(m => {
+          if (m.type === 'image') return `<img src="${m.data}" alt="${escapeHTML(m.name || '')}">`;
+          return `<video controls src="${m.data}" preload="metadata"></video>`;
+        }).join('')}
+      </div>` : '';
+
+    const tagsHTML = node.tags && node.tags.length ? `
+      <div class="detail-tags">${node.tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('')}</div>` : '';
+
+    panel.innerHTML = `
+      <button class="close-detail" id="closeDetail">✕</button>
+      <div class="detail-date">${formatDate(node.date)}</div>
+      <div class="detail-title">${escapeHTML(node.title)}</div>
+      <div class="detail-text">${escapeHTML(node.text || '')}</div>
+      ${mediaHTML}
+      ${tagsHTML}
+      <div class="detail-actions">
+        <button id="detailEdit" data-id="${node.id}">编辑</button>
+        <button id="detailDel" class="danger" data-id="${node.id}">删除此节点</button>
+      </div>
+    `;
+
+    document.getElementById('detailOverlay').classList.add('open');
+    document.getElementById('closeDetail').addEventListener('click', () => this._closeDetail());
+    document.getElementById('detailEdit').addEventListener('click', () => { this._closeDetail(); this._editNode(nodeId); });
+    document.getElementById('detailDel').addEventListener('click', () => { this._closeDetail(); this._deleteNode(nodeId); });
+  },
+
+  _closeDetail() {
+    document.getElementById('detailOverlay').classList.remove('open');
+    this.activeNodeId = null;
+    this._clusterGroupYear = null;
+    this._clusterGroupIdx = 0;
+  },
+
+  _editNode(nodeId) {
+    const node = this.nodes.find(n => n.id === nodeId);
+    if (!node) return;
+    this.editId = nodeId;
+    document.getElementById('modalTitle').textContent = '编辑河流节点';
+    document.getElementById('nodeDate').value = node.date;
+    document.getElementById('nodeTitle').value = node.title;
+    document.getElementById('nodeText').value = node.text || '';
+    this.pendingMedia = (node.media || []).map(m => ({ ...m }));
+    this.pendingTags = [...(node.tags || [])];
+    this._renderPreviews();
+    this._renderTagChips();
+    this._openModal(false);
+  },
+
+  _deleteNode(nodeId) {
+    if (!confirm('确定要删除这个节点吗？此操作不可撤销。')) return;
+    this.db.delete(nodeId).then(() => {
+      this.nodes = this.nodes.filter(n => n.id !== nodeId);
+      this._rebuildFromNodes();
+      this._toast('节点已删除');
+    });
+  },
+
+  _openModal(fresh = true) {
+    if (fresh) {
+      this.editId = null;
+      document.getElementById('modalTitle').textContent = '添加河流节点';
+      document.getElementById('nodeDate').value = '';
+      document.getElementById('nodeTitle').value = '';
+      document.getElementById('nodeText').value = '';
+      this.pendingMedia = [];
+      this.pendingTags = [];
+      this._renderPreviews();
+      this._renderTagChips();
+    }
+    document.getElementById('modalOverlay').classList.add('open');
+  },
+
+  _closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    this.editId = null;
+    this.pendingMedia = [];
+    this.pendingTags = [];
+    document.getElementById('previewList').innerHTML = '';
+    document.getElementById('tagChips').innerHTML = '';
+  },
+
+  async _saveNode() {
+    const date = document.getElementById('nodeDate').value;
+    const title = document.getElementById('nodeTitle').value.trim();
+    const text = document.getElementById('nodeText').value.trim();
+
+    if (!date) { this._toast('请选择日期'); return; }
+    if (!title) { this._toast('请输入标题'); return; }
+
+    const nodeData = {
+      id: this.editId || genId(),
+      date,
+      title,
+      text,
+      media: await this._processMediaForStorage(),
+      tags: [...this.pendingTags],
+    };
+
+    await this.db.put(nodeData);
+
+    if (this.editId) {
+      const idx = this.nodes.findIndex(n => n.id === this.editId);
+      if (idx >= 0) this.nodes[idx] = nodeData;
+    } else {
+      this.nodes.push(nodeData);
+    }
+
+    this._closeModal();
+    this._rebuildFromNodes();
+    this._toast(this.editId ? '节点已更新' : '节点已添加');
+  },
+
+  /** Rebuild groups + re-render after data change */
+  _rebuildFromNodes() {
+    this.nodes.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const range = getYearRange(this.nodes);
+    this._startYear = range.startYear;
+    this._endYear = range.endYear;
+    this._lastNodeYear = this.nodes.length ? new Date(this.nodes[this.nodes.length - 1].date).getFullYear() : null;
+    this._groups = groupByYear(this.nodes);
+    this._buildYearNav();
+    this._refreshView();
+  },
+
+  async _processMediaForStorage() {
+    const processed = [];
+    for (const m of this.pendingMedia) {
+      if (m.data && m.data.startsWith && m.data.startsWith('blob:')) {
+        try {
+          const blob = await fetch(m.data).then(r => r.blob());
+          const base64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(blob);
+          });
+          processed.push({ type: m.type, data: base64, name: m.name });
+        } catch (e) {
+          processed.push(m);
+        }
+      } else {
+        processed.push(m);
+      }
+    }
+    return processed;
+  },
+
+  _renderPreviews() {
+    const list = document.getElementById('previewList');
+    list.innerHTML = this.pendingMedia.map((m, i) => `
+      <div class="preview-item">
+        ${m.type === 'image' ? `<img src="${m.data}" alt="">` : `<video muted src="${m.data}"></video>`}
+        <button class="remove-btn" data-idx="${i}">✕</button>
+        <span class="type-badge">${m.type === 'image' ? '图' : '视频'}</span>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.idx);
+        const m = this.pendingMedia[idx];
+        if (m && m.data && m.data.startsWith && m.data.startsWith('blob:')) {
+          URL.revokeObjectURL(m.data);
+        }
+        this.pendingMedia.splice(idx, 1);
+        this._renderPreviews();
+      });
+    });
+  },
+
+  _renderTagChips() {
+    document.getElementById('tagChips').innerHTML = this.pendingTags.map((t, i) => `
+      <span class="tag-chip">${escapeHTML(t)}<span class="rm-tag" data-idx="${i}">✕</span></span>
+    `).join('');
+
+    document.querySelectorAll('.rm-tag').forEach(el => {
+      el.addEventListener('click', () => {
+        this.pendingTags.splice(parseInt(el.dataset.idx), 1);
+        this._renderTagChips();
+      });
+    });
+  },
+
+  _addMediaFiles(files) {
+    for (const file of files) {
+      const isVideo = file.type.startsWith('video/');
+      const blobUrl = URL.createObjectURL(file);
+      this.pendingMedia.push({
+        type: isVideo ? 'video' : 'image',
+        data: blobUrl,
+        name: file.name,
+      });
+    }
+    this._renderPreviews();
+  },
+
+  async _exportData() {
+    const nodes = await this.db.getAll();
+    const exportNodes = await Promise.all(nodes.map(async n => {
+      const media = await Promise.all((n.media || []).map(async m => {
+        if (m.data && m.data.startsWith && m.data.startsWith('blob:')) {
+          try {
+            const blob = await fetch(m.data).then(r => r.blob());
+            const base64 = await new Promise(r => {
+              const reader = new FileReader();
+              reader.onload = () => r(reader.result);
+              reader.readAsDataURL(blob);
+            });
+            return { ...m, data: base64 };
+          } catch (e) { return m; }
+        }
+        return m;
+      }));
+      return { ...n, media };
+    }));
+
+    const json = JSON.stringify(exportNodes, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `river-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this._toast('数据已导出');
+  },
+
+  async _importData(file) {
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!Array.isArray(data)) throw new Error('格式错误');
+      if (!confirm(`即将导入 ${data.length} 个节点。这会与现有数据合并（同 ID 会覆盖），确定继续？`)) return;
+      for (const node of data) {
+        await this.db.put(node);
+      }
+      this.nodes = await this.db.getAll();
+      this._rebuildFromNodes();
+      this._toast(`成功导入 ${data.length} 个节点`);
+    } catch (e) {
+      this._toast('导入失败：文件格式不正确');
+    }
+  },
+
+  _toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  },
+
+  _bindEvents() {
+    // Add button
+    document.getElementById('btnAdd').addEventListener('click', () => this._openModal(true));
+
+    // Modal buttons
+    document.getElementById('btnCancel').addEventListener('click', () => this._closeModal());
+    document.getElementById('btnSave').addEventListener('click', () => this._saveNode());
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modalOverlay')) this._closeModal();
+    });
+    document.getElementById('detailOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('detailOverlay')) this._closeDetail();
+    });
+
+    // File upload
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) this._addMediaFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) this._addMediaFiles(e.dataTransfer.files);
+    });
+
+    // Tag input
+    document.getElementById('btnAddTag').addEventListener('click', () => {
+      const input = document.getElementById('tagInput');
+      const val = input.value.trim();
+      if (val && !this.pendingTags.includes(val)) {
+        this.pendingTags.push(val);
+        this._renderTagChips();
+      }
+      input.value = '';
+    });
+    document.getElementById('tagInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnAddTag').click();
+      }
+    });
+
+    // Export / Import
+    document.getElementById('btnExport').addEventListener('click', () => this._exportData());
+    document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      if (e.target.files.length) {
+        this._importData(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('detailOverlay').classList.contains('open')) this._closeDetail();
+        else if (document.getElementById('modalOverlay').classList.contains('open')) this._closeModal();
+      }
+      if (e.key === 'n' && e.ctrlKey && !document.getElementById('modalOverlay').classList.contains('open')) {
+        e.preventDefault();
+        this._openModal(true);
+      }
+    });
+  },
+};
+
+// ═══════════════════════════════════════
+//  BOOTSTRAP
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>

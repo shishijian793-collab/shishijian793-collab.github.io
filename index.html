@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人主页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f7f7f7;
+      color: #222;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: min(100%, 980px);
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.08);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 40px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+    }
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-text h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 3vw, 3.4rem);
+      letter-spacing: -0.04em;
+    }
+    .hero-text p {
+      margin: 0;
+      line-height: 1.8;
+      color: #4b4b4b;
+      max-width: 620px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .meta-item {
+      background: #fafafa;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      padding: 18px;
+      flex: 1 1 220px;
+      min-width: 220px;
+    }
+    .meta-item h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .meta-item p,
+    .meta-item a {
+      margin: 0;
+      color: #222;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      text-decoration: none;
+      word-break: break-word;
+    }
+    .photo-panel {
+      position: relative;
+      min-height: 420px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #d9e8ff 0%, #f8f1ff 100%);
+      display: grid;
+      place-items: center;
+    }
+    .photo-panel .photo-mask {
+      width: 100%;
+      height: 100%;
+      background-image: url('https://images.unsplash.com/photo-1517816428104-2cfe4b5844a3?auto=format&fit=crop&w=1200&q=80');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.92) saturate(1.05);
+    }
+    .photo-panel .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.04));
+    }
+    .section {
+      padding: 0 40px 40px;
+    }
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #edeaea;
+      border-radius: 20px;
+      padding: 24px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card p {
+      margin: 0;
+      color: #484848;
+      line-height: 1.8;
+    }
+    .qr-box {
+      border: 2px dashed #d5d5d5;
+      border-radius: 18px;
+      background: #fbfbfb;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      min-height: 240px;
+    }
+    .qr-placeholder {
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle at 30% 30%, #333 8%, transparent 9%),
+                  radial-gradient(circle at 70% 30%, #333 8%, transparent 9%),
+                  radial-gradient(circle at 50% 70%, #333 8%, transparent 9%);
+      background-color: #fafafa;
+      box-shadow: inset 0 0 0 1px #d8d8d8;
+      border-radius: 18px;
+    }
+    .qr-caption {
+      margin-top: 18px;
+      text-align: center;
+      color: #666;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .container {
+        border-radius: 0;
+        box-shadow: none;
+      }
+      body {
+        padding: 0;
+      }
+      .hero {
+        padding: 24px;
+      }
+      .section {
+        padding: 0 24px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-text">
+        <p style="margin:0; color:#8a8a8a; letter-spacing:.12em; text-transform:uppercase; font-size:.82rem;">摄影与内容创作</p>
+        <h1>你好，我是张睿，一位简约风摄影博主</h1>
+        <p>我专注于光影、城市与人文摄影，用简单却富有质感的视觉语言，讲述日常中的美好瞬间。欢迎关注我的内容，与我一起发现生活中的光影故事。</p>
+        <div class="meta">
+          <div class="meta-item">
+            <h2>关注方向</h2>
+            <p>旅拍、美食、人像、城市风光、创作思考与自媒体运营。</p>
+          </div>
+          <div class="meta-item">
+            <h2>风格理念</h2>
+            <p>简洁、自然、真实。让每一张照片都拥有呼吸感与故事感。</p>
+          </div>
+        </div>
+      </div>
+      <div class="photo-panel">
+        <div class="photo-mask"></div>
+        <div class="photo-overlay"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>简介</h2>
+      <div class="card">
+        <p>我是张睿，从事摄影与自媒体创作已超过5年。我的内容覆盖摄影技巧、拍摄心得、视觉美学与创作心路。希望通过简约而有质感的主页，让你快速了解我的风格与联系方式。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-grid">
+        <div class="card">
+          <h2>联系方式</h2>
+          <p>微信：zray_photo<br>邮箱：hello@zrphoto.cn<br>微博：@张睿影像<br>欢迎商务合作、品牌拍摄以及摄影分享交流。</p>
+        </div>
+        <div class="qr-box">
+          <div class="qr-placeholder"></div>
+          <p class="qr-caption">扫码关注我的个人账号或添加我为好友</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
